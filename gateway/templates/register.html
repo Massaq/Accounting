@@ -1,0 +1,27 @@
+
+<div class="auth-box">
+  <h2 style="margin-top:0;">Реєстрація користувача</h2>
+  <form method="post" action="/register">
+    <div class="field" style="margin-bottom:10px;">
+      <label>ПІБ</label>
+      <input name="full_name" placeholder="Іваненко Іван" required>
+    </div>
+    <div class="field" style="margin-bottom:10px;">
+      <label>Логін</label>
+      <input name="username" placeholder="i.ivanenko" required>
+    </div>
+    <div class="field" style="margin-bottom:10px;">
+      <label>Пароль (мінімум 6 символів)</label>
+      <input type="password" name="password" required>
+    </div>
+    <div class="field" style="margin-bottom:14px;">
+      <label>Роль у сім'ї</label>
+      <select name="role">
+        <option value="family_member">Член сім'ї (family_member)</option>
+        <option value="family_admin">Адміністратор сім'ї (family_admin)</option>
+      </select>
+    </div>
+    <button class="btn" type="submit" style="width:100%;">Створити обліковий запис</button>
+  </form>
+  <p style="font-size:13px; margin-bottom:0;">Вже маєте акаунт? <a href="/login">Увійти</a></p>
+</div>

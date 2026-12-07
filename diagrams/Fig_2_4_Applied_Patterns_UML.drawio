@@ -1,0 +1,92 @@
+<mxGraphModel dx="1320" dy="920" grid="0" gridSize="10" guides="1" tooltips="1" connect="1" arrows="1" fold="1" page="1" pageScale="1" pageWidth="1240" pageHeight="860" background="#FFFFFF">
+  <root>
+    <mxCell id="0"/>
+    <mxCell id="1" parent="0"/>
+
+    <mxCell id="g_state" value="Патерн State (shared/domain/states.py)" style="rounded=0;whiteSpace=wrap;html=1;verticalAlign=top;align=left;spacingLeft=10;spacingTop=6;fontSize=13;fontStyle=1;fillColor=#F8FAFC;strokeColor=#000000;" vertex="1" parent="1">
+      <mxGeometry x="25" y="20" width="580" height="390" as="geometry"/>
+    </mxCell>
+    <mxCell id="st_iface" value="«interface»&#xa;IAccountState" style="swimlane;fontStyle=1;align=center;startSize=38;fontSize=12;fillColor=#DBEAFE;strokeColor=#000000;" vertex="1" parent="1">
+      <mxGeometry x="175" y="60" width="280" height="130" as="geometry"/>
+    </mxCell>
+    <mxCell id="st_iface_m" value="+ apply_deposit(acc, amount)&#xa;+ apply_withdraw(acc, amount)&#xa;+ freeze(acc) / unfreeze(acc)&#xa;+ close(acc)" style="text;align=left;verticalAlign=top;spacingLeft=8;spacingTop=4;fontSize=11;strokeColor=none;fillColor=none;" vertex="1" parent="st_iface">
+      <mxGeometry y="38" width="280" height="92" as="geometry"/>
+    </mxCell>
+    <mxCell id="st_a" value="ActiveAccountState" style="rounded=0;whiteSpace=wrap;html=1;fontSize=11;fontStyle=1;fillColor=#FFFFFF;strokeColor=#000000;" vertex="1" parent="1">
+      <mxGeometry x="45" y="265" width="165" height="55" as="geometry"/>
+    </mxCell>
+    <mxCell id="st_f" value="FrozenAccountState" style="rounded=0;whiteSpace=wrap;html=1;fontSize=11;fontStyle=1;fillColor=#FFFFFF;strokeColor=#000000;" vertex="1" parent="1">
+      <mxGeometry x="230" y="265" width="165" height="55" as="geometry"/>
+    </mxCell>
+    <mxCell id="st_c" value="ClosedAccountState" style="rounded=0;whiteSpace=wrap;html=1;fontSize=11;fontStyle=1;fillColor=#FFFFFF;strokeColor=#000000;" vertex="1" parent="1">
+      <mxGeometry x="415" y="265" width="165" height="55" as="geometry"/>
+    </mxCell>
+    <mxCell id="e_sta" style="edgeStyle=orthogonalEdgeStyle;dashed=1;endArrow=block;endFill=0;endSize=10;strokeColor=#000000;exitX=0.5;exitY=0;entryX=0.5;entryY=1;" edge="1" parent="1" source="st_a" target="st_iface"><mxGeometry relative="1" as="geometry"><Array as="points"><mxPoint x="127" y="225"/><mxPoint x="315" y="225"/></Array></mxGeometry></mxCell>
+    <mxCell id="e_stf" style="dashed=1;endArrow=block;endFill=0;endSize=10;strokeColor=#000000;exitX=0.5;exitY=0;entryX=0.5;entryY=1;" edge="1" parent="1" source="st_f" target="st_iface"><mxGeometry relative="1" as="geometry"/></mxCell>
+    <mxCell id="e_stc" style="edgeStyle=orthogonalEdgeStyle;dashed=1;endArrow=block;endFill=0;endSize=10;strokeColor=#000000;exitX=0.5;exitY=0;entryX=0.5;entryY=1;" edge="1" parent="1" source="st_c" target="st_iface"><mxGeometry relative="1" as="geometry"><Array as="points"><mxPoint x="497" y="225"/><mxPoint x="315" y="225"/></Array></mxGeometry></mxCell>
+
+    <mxCell id="g_dec" value="Патерн Decorator (shared/domain/calculators.py)" style="rounded=0;whiteSpace=wrap;html=1;verticalAlign=top;align=left;spacingLeft=10;spacingTop=6;fontSize=13;fontStyle=1;fillColor=#F8FAFC;strokeColor=#000000;" vertex="1" parent="1">
+      <mxGeometry x="635" y="20" width="580" height="390" as="geometry"/>
+    </mxCell>
+    <mxCell id="d_if" value="«interface»&#xa;IAmountCalculator" style="swimlane;fontStyle=1;align=center;startSize=38;fontSize=12;fillColor=#DBEAFE;strokeColor=#000000;" vertex="1" parent="1">
+      <mxGeometry x="785" y="60" width="270" height="96" as="geometry"/>
+    </mxCell>
+    <mxCell id="d_if_m" value="+ calculate(): Decimal&#xa;+ commission_amount(): Decimal" style="text;align=left;verticalAlign=top;spacingLeft=8;spacingTop=4;fontSize=11;strokeColor=none;fillColor=none;" vertex="1" parent="d_if">
+      <mxGeometry y="38" width="270" height="58" as="geometry"/>
+    </mxCell>
+    <mxCell id="d_base" value="BaseAmountCalculator" style="rounded=0;whiteSpace=wrap;html=1;fontSize=11;fontStyle=1;fillColor=#FFFFFF;strokeColor=#000000;" vertex="1" parent="1">
+      <mxGeometry x="660" y="210" width="210" height="52" as="geometry"/>
+    </mxCell>
+    <mxCell id="d_abs" value="AmountDecorator&#xa;- _wrapped: IAmountCalculator" style="rounded=0;whiteSpace=wrap;html=1;fontSize=11;fontStyle=1;fillColor=#EBF1FA;strokeColor=#000000;" vertex="1" parent="1">
+      <mxGeometry x="920" y="210" width="250" height="52" as="geometry"/>
+    </mxCell>
+    <mxCell id="d_com" value="BankCommissionDecorator" style="rounded=0;whiteSpace=wrap;html=1;fontSize=11;fontStyle=1;fillColor=#FFFFFF;strokeColor=#000000;" vertex="1" parent="1">
+      <mxGeometry x="700" y="325" width="225" height="52" as="geometry"/>
+    </mxCell>
+    <mxCell id="d_cur" value="CurrencyConversionDecorator" style="rounded=0;whiteSpace=wrap;html=1;fontSize=11;fontStyle=1;fillColor=#FFFFFF;strokeColor=#000000;" vertex="1" parent="1">
+      <mxGeometry x="960" y="325" width="230" height="52" as="geometry"/>
+    </mxCell>
+    <mxCell id="e_db" style="edgeStyle=orthogonalEdgeStyle;dashed=1;endArrow=block;endFill=0;endSize=10;strokeColor=#000000;exitX=0.5;exitY=0;entryX=0.5;entryY=1;" edge="1" parent="1" source="d_base" target="d_if"><mxGeometry relative="1" as="geometry"/></mxCell>
+    <mxCell id="e_da" style="edgeStyle=orthogonalEdgeStyle;dashed=1;endArrow=block;endFill=0;endSize=10;strokeColor=#000000;exitX=0.5;exitY=0;entryX=0.5;entryY=1;" edge="1" parent="1" source="d_abs" target="d_if"><mxGeometry relative="1" as="geometry"/></mxCell>
+    <mxCell id="e_dc1" style="edgeStyle=orthogonalEdgeStyle;endArrow=block;endFill=0;endSize=10;strokeColor=#000000;exitX=0.5;exitY=0;entryX=0.5;entryY=1;" edge="1" parent="1" source="d_com" target="d_abs"><mxGeometry relative="1" as="geometry"/></mxCell>
+    <mxCell id="e_dc2" style="edgeStyle=orthogonalEdgeStyle;endArrow=block;endFill=0;endSize=10;strokeColor=#000000;exitX=0.5;exitY=0;entryX=0.5;entryY=1;" edge="1" parent="1" source="d_cur" target="d_abs"><mxGeometry relative="1" as="geometry"/></mxCell>
+
+    <mxCell id="g_br" value="Патерн Bridge (services/exchange_service/exporters.py)" style="rounded=0;whiteSpace=wrap;html=1;verticalAlign=top;align=left;spacingLeft=10;spacingTop=6;fontSize=13;fontStyle=1;fillColor=#F8FAFC;strokeColor=#000000;" vertex="1" parent="1">
+      <mxGeometry x="25" y="440" width="760" height="320" as="geometry"/>
+    </mxCell>
+    <mxCell id="b_abs" value="OperationsDataExchange" style="swimlane;fontStyle=1;align=center;startSize=28;fontSize=12;fillColor=#EBF1FA;strokeColor=#000000;" vertex="1" parent="1">
+      <mxGeometry x="50" y="490" width="245" height="105" as="geometry"/>
+    </mxCell>
+    <mxCell id="b_abs_m" value="- implementor: IDataFormatImplementor&#xa;+ export_all(path)&#xa;+ import_with_dedup(path)" style="text;align=left;verticalAlign=top;spacingLeft=8;spacingTop=4;fontSize=11;strokeColor=none;fillColor=none;" vertex="1" parent="b_abs">
+      <mxGeometry y="28" width="245" height="77" as="geometry"/>
+    </mxCell>
+    <mxCell id="b_if" value="«interface»&#xa;IDataFormatImplementor" style="swimlane;fontStyle=1;align=center;startSize=38;fontSize=12;fillColor=#DBEAFE;strokeColor=#000000;" vertex="1" parent="1">
+      <mxGeometry x="415" y="485" width="290" height="105" as="geometry"/>
+    </mxCell>
+    <mxCell id="b_if_m" value="+ write_records(path, rows): int&#xa;+ read_records(path): List[dict]" style="text;align=left;verticalAlign=top;spacingLeft=8;spacingTop=4;fontSize=11;strokeColor=none;fillColor=none;" vertex="1" parent="b_if">
+      <mxGeometry y="38" width="290" height="67" as="geometry"/>
+    </mxCell>
+    <mxCell id="b_xl" value="ExcelFormatImplementor&#xa;(.xlsx через openpyxl)" style="rounded=0;whiteSpace=wrap;html=1;fontSize=11;fontStyle=1;fillColor=#FFFFFF;strokeColor=#000000;" vertex="1" parent="1">
+      <mxGeometry x="345" y="665" width="200" height="58" as="geometry"/>
+    </mxCell>
+    <mxCell id="b_sql" value="RelationalSQLImplementor&#xa;(зовнішні SQL-БД)" style="rounded=0;whiteSpace=wrap;html=1;fontSize=11;fontStyle=1;fillColor=#FFFFFF;strokeColor=#000000;" vertex="1" parent="1">
+      <mxGeometry x="565" y="665" width="200" height="58" as="geometry"/>
+    </mxCell>
+    <mxCell id="e_br" style="startArrow=diamondThin;startFill=0;endArrow=open;strokeColor=#000000;exitX=1;exitY=0.5;entryX=0;entryY=0.5;" edge="1" parent="1" source="b_abs" target="b_if"><mxGeometry relative="1" as="geometry"/></mxCell>
+    <mxCell id="e_b1" style="edgeStyle=orthogonalEdgeStyle;dashed=1;endArrow=block;endFill=0;endSize=10;strokeColor=#000000;exitX=0.5;exitY=0;entryX=0.5;entryY=1;" edge="1" parent="1" source="b_xl" target="b_if"><mxGeometry relative="1" as="geometry"/></mxCell>
+    <mxCell id="e_b2" style="edgeStyle=orthogonalEdgeStyle;dashed=1;endArrow=block;endFill=0;endSize=10;strokeColor=#000000;exitX=0.5;exitY=0;entryX=0.5;entryY=1;" edge="1" parent="1" source="b_sql" target="b_if"><mxGeometry relative="1" as="geometry"/></mxCell>
+
+    <mxCell id="g_pr" value="Патерн Prototype (shared/domain/models.py)" style="rounded=0;whiteSpace=wrap;html=1;verticalAlign=top;align=left;spacingLeft=10;spacingTop=6;fontSize=13;fontStyle=1;fillColor=#F8FAFC;strokeColor=#000000;" vertex="1" parent="1">
+      <mxGeometry x="815" y="440" width="400" height="320" as="geometry"/>
+    </mxCell>
+    <mxCell id="pr_cls" value="RecurringTemplate" style="swimlane;fontStyle=1;align=center;startSize=28;fontSize=12;fillColor=#DBEAFE;strokeColor=#000000;" vertex="1" parent="1">
+      <mxGeometry x="850" y="495" width="330" height="165" as="geometry"/>
+    </mxCell>
+    <mxCell id="pr_cls_m" value="+ account_id, category_id, tx_type&#xa;+ amount: Decimal, currency: str&#xa;+ periodicity: str, next_date: date&#xa;+ tags: List[str]&#xa;+ clone(): RecurringTemplate [deepcopy]" style="text;align=left;verticalAlign=top;spacingLeft=8;spacingTop=6;fontSize=11;strokeColor=none;fillColor=none;" vertex="1" parent="pr_cls">
+      <mxGeometry y="28" width="330" height="137" as="geometry"/>
+    </mxCell>
+    <mxCell id="pr_note" value="Клонування створює незалежну глибоку&#xa;копію шаблону (id = None, окремий tags)&#xa;для швидкого налаштування платежів." style="shape=note;whiteSpace=wrap;html=1;size=14;fontSize=11;fillColor=#FFFBEB;strokeColor=#B45309;" vertex="1" parent="1">
+      <mxGeometry x="850" y="680" width="330" height="62" as="geometry"/>
+    </mxCell>
+  </root>
+</mxGraphModel>

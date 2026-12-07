@@ -1,0 +1,39 @@
+<!doctype html>
+<html lang="uk">
+<head>
+  <meta charset="utf-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1">
+  <title>Особиста бухгалтерія — {{ title }}</title>
+  <link rel="stylesheet" href="/static/style.css">
+  <script src="https://cdn.jsdelivr.net/npm/chart.js@4.4.4/dist/chart.umd.min.js"></script>
+</head>
+<body>
+  <div class="topbar">
+    <div class="brand">Особиста бухгалтерія</div>
+    <nav>
+      {% if current_user %}
+        <a href="/dashboard" class="{% if active=='dashboard' %}active{% endif %}">Головна та рахунки</a>
+        <a href="/operations" class="{% if active=='operations' %}active{% endif %}">Операції, чеки та шаблони</a>
+        <a href="/funds" class="{% if active=='funds' %}active{% endif %}">Сімейні фонди</a>
+        <a href="/analytics" class="{% if active=='analytics' %}active{% endif %}">Відсотки, аналітика та Excel</a>
+        <a href="/api/docs" target="_blank">Swagger API</a>
+        <a href="/logout" style="color:#fecaca;">Вийти ({{ current_user.username }})</a>
+      {% else %}
+        <a href="/login" class="active">Вхід</a>
+        <a href="/register">Реєстрація</a>
+        <a href="/api/docs" target="_blank">Swagger API</a>
+      {% endif %}
+    </nav>
+  </div>
+  <div class="container">
+    {% for cat, msg in messages %}
+      <div class="{% if cat == 'error' %}flash-err{% else %}flash-ok{% endif %}">{{ msg }}</div>
+    {% endfor %}
+    {{ body_html | safe }}
+    <div class="footer-bar">
+      СУБД: <b>{{ db_backend }}</b> &nbsp;|&nbsp; Стек: Flask-Smorest + Marshmallow + SQLAlchemy 2.x + Alembic + Celery + RabbitMQ &nbsp;|&nbsp;
+      <a href="/api/v1/health" style="color:#1e3a5f;">Health Check</a>
+    </div>
+  </div>
+</body>
+</html>

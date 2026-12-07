@@ -1,0 +1,99 @@
+<mxGraphModel dx="1350" dy="950" grid="0" gridSize="10" guides="1" tooltips="1" connect="1" arrows="1" fold="1" page="1" pageScale="1" pageWidth="1240" pageHeight="880" background="#FFFFFF">
+  <root>
+    <mxCell id="0"/>
+    <mxCell id="1" parent="0"/>
+
+    <mxCell id="t_fam" value="families" style="swimlane;fontStyle=1;align=center;startSize=28;fontSize=13;fillColor=#EBF1FA;strokeColor=#000000;" vertex="1" parent="1">
+      <mxGeometry x="30" y="30" width="215" height="96" as="geometry"/>
+    </mxCell>
+    <mxCell id="t_fam_c" value="PK id: SERIAL&#xa;name: VARCHAR(100)&#xa;created_at: TIMESTAMP" style="text;align=left;verticalAlign=top;spacingLeft=8;spacingTop=4;fontSize=11;strokeColor=none;fillColor=none;" vertex="1" parent="t_fam">
+      <mxGeometry y="28" width="215" height="68" as="geometry"/>
+    </mxCell>
+
+    <mxCell id="t_usr" value="users" style="swimlane;fontStyle=1;align=center;startSize=28;fontSize=13;fillColor=#EBF1FA;strokeColor=#000000;" vertex="1" parent="1">
+      <mxGeometry x="30" y="185" width="215" height="145" as="geometry"/>
+    </mxCell>
+    <mxCell id="t_usr_c" value="PK id: SERIAL&#xa;FK family_id: INTEGER&#xa;full_name: VARCHAR(120)&#xa;username: VARCHAR(100) UQ&#xa;password_hash: VARCHAR(255)&#xa;role: VARCHAR(20)" style="text;align=left;verticalAlign=top;spacingLeft=8;spacingTop=4;fontSize=11;strokeColor=none;fillColor=none;" vertex="1" parent="t_usr">
+      <mxGeometry y="28" width="215" height="117" as="geometry"/>
+    </mxCell>
+
+    <mxCell id="t_acc" value="accounts" style="swimlane;fontStyle=1;align=center;startSize=28;fontSize=13;fillColor=#DBEAFE;strokeColor=#000000;strokeWidth=1.5;" vertex="1" parent="1">
+      <mxGeometry x="340" y="30" width="245" height="205" as="geometry"/>
+    </mxCell>
+    <mxCell id="t_acc_c" value="PK id: SERIAL&#xa;FK user_id: INTEGER [IDX]&#xa;name: VARCHAR(100)&#xa;account_type: VARCHAR(20)&#xa;balance: NUMERIC(14,2)&#xa;currency: VARCHAR(10)&#xa;state: VARCHAR(20)&#xa;interest_rate: NUMERIC(6,2)&#xa;term_months: INTEGER&#xa;capitalization: BOOLEAN" style="text;align=left;verticalAlign=top;spacingLeft=8;spacingTop=4;fontSize=11;strokeColor=none;fillColor=none;" vertex="1" parent="t_acc">
+      <mxGeometry y="28" width="245" height="177" as="geometry"/>
+    </mxCell>
+
+    <mxCell id="t_tx" value="transactions" style="swimlane;fontStyle=1;align=center;startSize=28;fontSize=13;fillColor=#DBEAFE;strokeColor=#000000;strokeWidth=1.5;" vertex="1" parent="1">
+      <mxGeometry x="680" y="30" width="250" height="190" as="geometry"/>
+    </mxCell>
+    <mxCell id="t_tx_c" value="PK id: SERIAL&#xa;FK account_id: INTEGER [IDX]&#xa;FK category_id: INTEGER [IDX]&#xa;FK transfer_account_id: INTEGER&#xa;FK template_id: INTEGER&#xa;tx_type: VARCHAR(20)&#xa;amount: NUMERIC(14,2)&#xa;commission: NUMERIC(14,2)&#xa;tx_date: TIMESTAMP [IDX]" style="text;align=left;verticalAlign=top;spacingLeft=8;spacingTop=4;fontSize=11;strokeColor=none;fillColor=none;" vertex="1" parent="t_tx">
+      <mxGeometry y="28" width="250" height="162" as="geometry"/>
+    </mxCell>
+
+    <mxCell id="t_cat" value="categories" style="swimlane;fontStyle=1;align=center;startSize=28;fontSize=13;fillColor=#EBF1FA;strokeColor=#000000;" vertex="1" parent="1">
+      <mxGeometry x="995" y="30" width="215" height="118" as="geometry"/>
+    </mxCell>
+    <mxCell id="t_cat_c" value="PK id: SERIAL&#xa;FK parent_id: INTEGER (CTE)&#xa;name: VARCHAR(100)&#xa;category_type: VARCHAR(20)" style="text;align=left;verticalAlign=top;spacingLeft=8;spacingTop=4;fontSize=11;strokeColor=none;fillColor=none;" vertex="1" parent="t_cat">
+      <mxGeometry y="28" width="215" height="90" as="geometry"/>
+    </mxCell>
+
+    <mxCell id="t_rec" value="recurring_templates" style="swimlane;fontStyle=1;align=center;startSize=28;fontSize=13;fillColor=#EBF1FA;strokeColor=#000000;" vertex="1" parent="1">
+      <mxGeometry x="995" y="205" width="215" height="158" as="geometry"/>
+    </mxCell>
+    <mxCell id="t_rec_c" value="PK id: SERIAL&#xa;FK account_id: INTEGER&#xa;FK category_id: INTEGER&#xa;tx_type: VARCHAR(20)&#xa;amount: NUMERIC(14,2)&#xa;periodicity: VARCHAR(20)&#xa;next_date: DATE&#xa;is_active: BOOLEAN" style="text;align=left;verticalAlign=top;spacingLeft=8;spacingTop=4;fontSize=11;strokeColor=none;fillColor=none;" vertex="1" parent="t_rec">
+      <mxGeometry y="28" width="215" height="130" as="geometry"/>
+    </mxCell>
+
+    <mxCell id="t_rates" value="exchange_rates" style="swimlane;fontStyle=1;align=center;startSize=28;fontSize=13;fillColor=#FFFBEB;strokeColor=#000000;" vertex="1" parent="1">
+      <mxGeometry x="995" y="420" width="215" height="110" as="geometry"/>
+    </mxCell>
+    <mxCell id="t_rates_c" value="PK currency: VARCHAR(10)&#xa;rate_to_uah: NUMERIC(14,4)&#xa;updated_at: TIMESTAMP" style="text;align=left;verticalAlign=top;spacingLeft=8;spacingTop=4;fontSize=11;strokeColor=none;fillColor=none;" vertex="1" parent="t_rates">
+      <mxGeometry y="28" width="215" height="82" as="geometry"/>
+    </mxCell>
+
+    <mxCell id="t_scan" value="receipt_scans" style="swimlane;fontStyle=1;align=center;startSize=28;fontSize=13;fillColor=#EBF1FA;strokeColor=#000000;" vertex="1" parent="1">
+      <mxGeometry x="680" y="290" width="250" height="142" as="geometry"/>
+    </mxCell>
+    <mxCell id="t_scan_c" value="PK id: SERIAL&#xa;FK transaction_id: INTEGER&#xa;file_path: VARCHAR(255)&#xa;merchant: VARCHAR(120)&#xa;total_sum: NUMERIC(14,2)&#xa;parsed_data: JSONB" style="text;align=left;verticalAlign=top;spacingLeft=8;spacingTop=4;fontSize=11;strokeColor=none;fillColor=none;" vertex="1" parent="t_scan">
+      <mxGeometry y="28" width="250" height="114" as="geometry"/>
+    </mxCell>
+
+    <mxCell id="t_fund" value="shared_funds" style="swimlane;fontStyle=1;align=center;startSize=28;fontSize=13;fillColor=#EBF1FA;strokeColor=#000000;" vertex="1" parent="1">
+      <mxGeometry x="30" y="420" width="215" height="145" as="geometry"/>
+    </mxCell>
+    <mxCell id="t_fund_c" value="PK id: SERIAL&#xa;FK family_id: INTEGER&#xa;name: VARCHAR(100)&#xa;target_amount: NUMERIC(14,2)&#xa;current_amount: NUMERIC(14,2)&#xa;state: VARCHAR(20)" style="text;align=left;verticalAlign=top;spacingLeft=8;spacingTop=4;fontSize=11;strokeColor=none;fillColor=none;" vertex="1" parent="t_fund">
+      <mxGeometry y="28" width="215" height="117" as="geometry"/>
+    </mxCell>
+
+    <mxCell id="t_fc" value="fund_contributions" style="swimlane;fontStyle=1;align=center;startSize=28;fontSize=13;fillColor=#EBF1FA;strokeColor=#000000;" vertex="1" parent="1">
+      <mxGeometry x="340" y="420" width="245" height="145" as="geometry"/>
+    </mxCell>
+    <mxCell id="t_fc_c" value="PK id: SERIAL&#xa;FK fund_id: INTEGER [IDX]&#xa;FK account_id: INTEGER&#xa;FK user_id: INTEGER&#xa;direction: VARCHAR(20)&#xa;amount: NUMERIC(14,2)" style="text;align=left;verticalAlign=top;spacingLeft=8;spacingTop=4;fontSize=11;strokeColor=none;fillColor=none;" vertex="1" parent="t_fc">
+      <mxGeometry y="28" width="245" height="117" as="geometry"/>
+    </mxCell>
+
+    <mxCell id="t_int" value="interest_accruals" style="swimlane;fontStyle=1;align=center;startSize=28;fontSize=13;fillColor=#EBF1FA;strokeColor=#000000;" vertex="1" parent="1">
+      <mxGeometry x="340" y="275" width="245" height="120" as="geometry"/>
+    </mxCell>
+    <mxCell id="t_int_c" value="PK id: SERIAL&#xa;FK account_id: INTEGER [IDX]&#xa;period_month: VARCHAR(7) [IDX]&#xa;calculated / bank: NUMERIC(14,2)&#xa;discrepancy / is_discrepant" style="text;align=left;verticalAlign=top;spacingLeft=8;spacingTop=4;fontSize=11;strokeColor=none;fillColor=none;" vertex="1" parent="t_int">
+      <mxGeometry y="28" width="245" height="92" as="geometry"/>
+    </mxCell>
+
+    <mxCell id="e_fu" style="endArrow=classic;strokeColor=#000000;exitX=0.5;exitY=0;entryX=0.5;entryY=1;" edge="1" parent="1" source="t_usr" target="t_fam"><mxGeometry relative="1" as="geometry"/></mxCell>
+    <mxCell id="e_au" style="edgeStyle=orthogonalEdgeStyle;endArrow=classic;strokeColor=#000000;exitX=0;exitY=0.4;entryX=1;entryY=0.35;" edge="1" parent="1" source="t_acc" target="t_usr"><mxGeometry relative="1" as="geometry"/></mxCell>
+    <mxCell id="e_ta" style="endArrow=classic;strokeColor=#000000;exitX=0;exitY=0.45;entryX=1;entryY=0.45;" edge="1" parent="1" source="t_tx" target="t_acc"><mxGeometry relative="1" as="geometry"/></mxCell>
+    <mxCell id="e_tc" style="endArrow=classic;strokeColor=#000000;exitX=1;exitY=0.32;entryX=0;entryY=0.5;" edge="1" parent="1" source="t_tx" target="t_cat"><mxGeometry relative="1" as="geometry"/></mxCell>
+    <mxCell id="e_tr" style="edgeStyle=orthogonalEdgeStyle;endArrow=classic;strokeColor=#000000;exitX=1;exitY=0.8;entryX=0;entryY=0.35;" edge="1" parent="1" source="t_tx" target="t_rec"><mxGeometry relative="1" as="geometry"/></mxCell>
+    <mxCell id="e_rc" style="endArrow=classic;strokeColor=#000000;exitX=0.5;exitY=0;entryX=0.5;entryY=1;" edge="1" parent="1" source="t_rec" target="t_cat"><mxGeometry relative="1" as="geometry"/></mxCell>
+    <mxCell id="e_st" style="endArrow=classic;strokeColor=#000000;exitX=0.5;exitY=0;entryX=0.5;entryY=1;" edge="1" parent="1" source="t_scan" target="t_tx"><mxGeometry relative="1" as="geometry"/></mxCell>
+    <mxCell id="e_ia" style="endArrow=classic;strokeColor=#000000;exitX=0.5;exitY=0;entryX=0.5;entryY=1;" edge="1" parent="1" source="t_int" target="t_acc"><mxGeometry relative="1" as="geometry"/></mxCell>
+    <mxCell id="e_ff" style="edgeStyle=orthogonalEdgeStyle;endArrow=classic;strokeColor=#000000;exitX=0;exitY=0.5;entryX=0;entryY=0.5;" edge="1" parent="1" source="t_fund" target="t_fam">
+      <mxGeometry relative="1" as="geometry"><Array as="points"><mxPoint x="12" y="492"/><mxPoint x="12" y="78"/></Array></mxGeometry>
+    </mxCell>
+    <mxCell id="e_fcf" style="endArrow=classic;strokeColor=#000000;exitX=0;exitY=0.5;entryX=1;entryY=0.5;" edge="1" parent="1" source="t_fc" target="t_fund"><mxGeometry relative="1" as="geometry"/></mxCell>
+    <mxCell id="e_fca" style="edgeStyle=orthogonalEdgeStyle;endArrow=classic;strokeColor=#000000;exitX=0;exitY=0.25;entryX=0;entryY=0.75;" edge="1" parent="1" source="t_fc" target="t_acc">
+      <mxGeometry relative="1" as="geometry"><Array as="points"><mxPoint x="295" y="456"/><mxPoint x="295" y="184"/></Array></mxGeometry>
+    </mxCell>
+  </root>
+</mxGraphModel>

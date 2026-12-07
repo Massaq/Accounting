@@ -1,0 +1,21 @@
+
+<div class="auth-box">
+  <h2 style="margin-top:0;">Вхід до системи «Особиста бухгалтерія»</h2>
+  <form method="post" action="/login">
+    <div class="field" style="margin-bottom:12px;">
+      <label>Логін</label>
+      <input name="username" value="m.hnitii" required>
+    </div>
+    <div class="field" style="margin-bottom:14px;">
+      <label>Пароль</label>
+      <input type="password" name="password" value="StrongPass123" required>
+    </div>
+    <button class="btn" type="submit" style="width:100%;">Увійти (JWT)</button>
+  </form>
+  <p style="font-size:12px; color:#475569; margin-top:14px;">
+    Демо-акаунти:<br>
+    • Адміністратор сім'ї: <b>m.hnitii</b> / <code>StrongPass123</code><br>
+    • Член сім'ї: <b>o.hnitii</b> / <code>MemberPass456</code>
+  </p>
+  <p style="font-size:13px; margin-bottom:0;">Немає облікового запису? <a href="/register">Зареєструватися</a></p>
+</div>

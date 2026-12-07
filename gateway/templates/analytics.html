@@ -1,0 +1,145 @@
+
+<div class="card">
+  <h2>Звірка нарахованих банком відсотків за вкладами та кредитами (FR-17)</h2>
+  <form method="post" action="/analytics/reconcile" class="form-row">
+    <div class="field"><label>Депозит / Кредит</label>
+      <select name="account_id">
+        {% for a in interest_accounts %}<option value="{{ a.id }}">{{ a.name }} ({{ a.balance }} {{ a.currency }}, {{ a.interest_rate }}%)</option>{% endfor %}
+      </select>
+    </div>
+    <div class="field"><label>Період (YYYY-MM)</label><input name="period_month" value="2026-12" style="width:105px;" required></div>
+    <div class="field"><label>Днів</label><input type="number" name="days" value="30" style="width:75px;" required></div>
+    <div class="field"><label>Сума за випискою банку</label><input name="bank_amount" placeholder="1191.78" style="width:125px;" required></div>
+    <button class="btn" type="submit">Звірити відсотки</button>
+  </form>
+  <table>
+    <tr><th>Рахунок</th><th>Період</th><th>Днів</th><th>Розраховано системою</th><th>За випискою банку</th><th>Відхилення Δ</th><th>Статус</th></tr>
+    {% for r in accruals %}
+    <tr>
+      <td>{{ r.account_name }} ({{ r.interest_rate }}%)</td><td>{{ r.period_month }}</td><td>{{ r.days }}</td>
+      <td>{{ r.calculated_amount }} {{ r.currency }}</td><td>{{ r.bank_amount }} {{ r.currency }}</td><td><b>{{ r.discrepancy }} {{ r.currency }}</b></td>
+      <td>{% if r.is_discrepant %}<span class="badge-err">Розбіжність (&gt; 0.05 грн)</span>{% else %}<span class="badge-ok">Збігається</span>{% endif %}</td>
+    </tr>
+    {% endfor %}
+  </table>
+</div>
+
+{% if deposit_forecasts %}
+<div class="card">
+  <h2>Прогноз доходу за банківськими вкладами з капіталізацією (FR-15)</h2>
+  <table>
+    <tr><th>Депозит</th><th>Поточна сума</th><th>Ставка</th><th>Термін</th><th>Капіталізація</th><th>Очікуваний дохід</th><th>Підсумкова сума</th></tr>
+    {% for d in deposit_forecasts %}
+    <tr>
+      <td><b>{{ d.name }}</b></td><td>{{ d.balance }} {{ d.currency }}</td><td>{{ d.rate }}%</td>
+      <td>{{ d.term_months }} міс.</td><td>{% if d.capitalization %}Щомісячна{% else %}Без капіталізації{% endif %}</td>
+      <td><span class="badge-ok">+{{ d.expected_profit }} {{ d.currency }}</span></td><td><b>{{ d.maturity_total }} {{ d.currency }}</b></td>
+    </tr>
+    {% endfor %}
+  </table>
+</div>
+{% endif %}
+
+<div class="card">
+  <h2>Фільтр періоду статистики (FR-09)</h2>
+  <form method="get" action="/analytics" class="form-row" style="margin-bottom:0;">
+    <div class="field"><label>Період від</label><input type="date" name="date_from" value="{{ date_from }}"></div>
+    <div class="field"><label>Період до</label><input type="date" name="date_to" value="{{ date_to }}"></div>
+    <div class="field"><label>Рік для помісячних графіків</label><input name="year" value="{{ year_str }}" style="width:80px;"></div>
+    <button class="btn" type="submit">Оновити графіки</button>
+  </form>
+</div>
+
+<div class="row-2">
+  <div class="card">
+    <h2>Структура витрат за статтями (кругова Chart.js)</h2>
+    <div style="height:250px;"><canvas id="catPieChart"></canvas></div>
+  </div>
+  <div class="card">
+    <h2>Щомісячні доходи та витрати (стовпчикова Chart.js)</h2>
+    <div style="height:250px;"><canvas id="cashflowBarChart"></canvas></div>
+  </div>
+</div>
+
+<div class="card">
+  <h2>Динаміка чистого грошового потоку по місяцях (лінійна Chart.js)</h2>
+  <div style="height:220px;"><canvas id="netLineChart"></canvas></div>
+</div>
+
+<div class="row-2">
+  <div class="card">
+    <h2>Калькулятор кредиту: ануїтет та диференційований графік (FR-16)</h2>
+    <form method="get" action="/analytics" class="form-row">
+      <div class="field"><label>Сума кредиту (UAH)</label><input name="loan_sum" value="{{ loan_sum }}" style="width:115px;"></div>
+      <div class="field"><label>Ставка %</label><input name="loan_rate" value="{{ loan_rate }}" style="width:75px;"></div>
+      <div class="field"><label>Місяців</label><input type="number" name="loan_months" value="{{ loan_months }}" style="width:72px;"></div>
+      <button class="btn" type="submit">Розрахувати</button>
+    </form>
+    <p style="font-size:14px; margin:6px 0 8px 0;">Ануїтетний щомісячний платіж: <b>{{ annuity_payment }} UAH</b></p>
+    <p style="font-size:12px; color:#475569; margin:0 0 4px 0;">Диференційований графік (перші {{ diff_schedule|length }} із {{ diff_total_months }} міс.):</p>
+    <table>
+      <tr><th>Міс.</th><th>Тіло кредиту</th><th>Відсотки</th><th>Разом платіж</th><th>Залишок</th></tr>
+      {% for row in diff_schedule %}
+      <tr><td>{{ row.month }}</td><td>{{ row.body }}</td><td>{{ row.interest }}</td><td><b>{{ row.total }}</b></td><td>{{ row.remaining }}</td></tr>
+      {% endfor %}
+    </table>
+  </div>
+
+  <div class="card">
+    <h2>Двосторонній обмін даними (патерн Bridge — FR-10, FR-11, FR-12)</h2>
+    <div style="display:flex; gap:8px; flex-wrap:wrap; margin-bottom:14px;">
+      <a class="btn" href="/exchange/export/xlsx">Експортувати Excel (.xlsx)</a>
+      <a class="btn-sec" href="/exchange/export/sql">Експортувати SQL (.sqlite)</a>
+    </div>
+    <form method="post" action="/exchange/import/xlsx" enctype="multipart/form-data" class="form-row">
+      <div class="field"><label>Імпорт із Excel (.xlsx) із дедуплікацією</label><input type="file" name="xlsx_file" accept=".xlsx" required></div>
+      <button class="btn-sec" type="submit">Імпортувати .xlsx</button>
+    </form>
+    <form method="post" action="/exchange/import/sql" enctype="multipart/form-data" class="form-row" style="margin-bottom:0;">
+      <div class="field"><label>Імпорт із реляційної БД (.sqlite)</label><input type="file" name="sql_file" accept=".sqlite,.db" required></div>
+      <button class="btn-sec" type="submit">Імпортувати SQL</button>
+    </form>
+  </div>
+</div>
+
+<script>
+  const catLabels = {{ cat_labels | tojson }};
+  const catValues = {{ cat_values | tojson }};
+  if (document.getElementById('catPieChart') && catLabels.length > 0) {
+    new Chart(document.getElementById('catPieChart'), {
+      type: 'pie',
+      data: {
+        labels: catLabels,
+        datasets: [{ data: catValues, backgroundColor: ['#2563eb', '#0891b2', '#059669', '#d97706', '#dc2626', '#7c3aed'] }]
+      },
+      options: { responsive: true, maintainAspectRatio: false }
+    });
+  }
+  const cfMonths = {{ cf_months | tojson }};
+  const cfIncome = {{ cf_income | tojson }};
+  const cfExpense = {{ cf_expense | tojson }};
+  const cfNet = {{ cf_net | tojson }};
+  if (document.getElementById('cashflowBarChart') && cfMonths.length > 0) {
+    new Chart(document.getElementById('cashflowBarChart'), {
+      type: 'bar',
+      data: {
+        labels: cfMonths,
+        datasets: [
+          { label: 'Доходи (UAH)', data: cfIncome, backgroundColor: '#16a34a' },
+          { label: 'Витрати (UAH)', data: cfExpense, backgroundColor: '#dc2626' }
+        ]
+      },
+      options: { responsive: true, maintainAspectRatio: false, scales: { y: { beginAtZero: true } } }
+    });
+  }
+  if (document.getElementById('netLineChart') && cfMonths.length > 0) {
+    new Chart(document.getElementById('netLineChart'), {
+      type: 'line',
+      data: {
+        labels: cfMonths,
+        datasets: [{ label: 'Чистий потік (Доходи - Витрати, UAH)', data: cfNet, borderColor: '#1e3a5f', backgroundColor: 'rgba(30,58,95,0.12)', fill: true, tension: 0.25 }]
+      },
+      options: { responsive: true, maintainAspectRatio: false }
+    });
+  }
+</script>

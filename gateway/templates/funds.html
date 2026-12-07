@@ -1,0 +1,71 @@
+
+<div class="card">
+  <h2>Спільні цільові фонди сім'ї</h2>
+  {% for f in funds %}
+  <div style="border:1px solid #cbd5e1; border-radius:6px; padding:14px; margin-bottom:12px; background:#f8fafc;">
+    <div style="display:flex; justify-content:space-between; align-items:center; flex-wrap:wrap; gap:8px;">
+      <div><b>{{ f.name }}</b> (термін: {{ f.deadline or 'не обмежено' }})</div>
+      <div><b>{{ f.current_amount }} / {{ f.target_amount }} UAH ({{ f.progress_percent }}%)</b>
+        {% if f.state == 'goal_reached' %}<span class="badge-ok">Мети досягнуто</span>{% else %}<span class="badge-warn">Накопичення</span>{% endif %}
+      </div>
+    </div>
+    <div class="progress-wrap"><div class="progress-bar" style="width:{{ f.progress_percent }}%;"></div></div>
+  </div>
+  {% endfor %}
+
+  <form method="post" action="/funds/contribute" class="form-row" style="margin-top:14px;">
+    <div class="field"><label>Цільовий фонд</label>
+      <select name="fund_id">{% for f in funds %}<option value="{{ f.id }}">{{ f.name }} ({{ f.current_amount }}/{{ f.target_amount }})</option>{% endfor %}</select>
+    </div>
+    <div class="field"><label>Рахунок учасника</label>
+      <select name="account_id">{% for a in accounts %}<option value="{{ a.id }}">{{ a.name }} ({{ a.balance }} {{ a.currency }})</option>{% endfor %}</select>
+    </div>
+    <div class="field"><label>Дія</label>
+      <select name="direction"><option value="deposit">Внести кошти</option><option value="withdraw">Зняти з фонду</option></select>
+    </div>
+    <div class="field"><label>Сума</label><input name="amount" value="2000.00" style="width:110px;" required></div>
+    <button class="btn" type="submit">Виконати операцію</button>
+  </form>
+</div>
+
+<div class="row-2">
+  {% if current_user.role == 'family_admin' %}
+  <div class="card">
+    <h2>Створити новий спільний фонд (RBAC: family_admin)</h2>
+    <form method="post" action="/funds/create" class="form-row">
+      <div class="field"><label>Назва цілі</label><input name="name" placeholder="Автомобіль" required></div>
+      <div class="field"><label>Цільова сума (UAH)</label><input name="target_amount" value="150000.00" style="width:125px;" required></div>
+      <div class="field"><label>Бажаний термін</label><input type="date" name="deadline" value="2027-12-01"></div>
+      <button class="btn" type="submit">Створити фонд</button>
+    </form>
+  </div>
+  {% endif %}
+
+  <div class="card">
+    <h2>Учасники сім'ї (FR-02)</h2>
+    <table>
+      <tr><th>ID</th><th>ПІБ</th><th>Логін</th><th>Роль</th></tr>
+      {% for m in family_members %}
+      <tr><td>#{{ m.id }}</td><td><b>{{ m.full_name }}</b></td><td>{{ m.username }}</td><td>{{ m.role }}</td></tr>
+      {% endfor %}
+    </table>
+    {% if current_user.role == 'family_admin' %}
+    <form method="post" action="/funds/members/invite" class="form-row" style="margin-top:12px;">
+      <div class="field"><label>ПІБ нового учасника</label><input name="full_name" placeholder="Гнітій Людмила" required></div>
+      <div class="field"><label>Логін</label><input name="username" placeholder="l.hnitii" style="width:110px;" required></div>
+      <div class="field"><label>Пароль</label><input type="password" name="password" placeholder="мін. 6 симв." style="width:115px;" required></div>
+      <button class="btn-sec" type="submit">Додати в сім'ю</button>
+    </form>
+    {% endif %}
+  </div>
+</div>
+
+<div class="card">
+  <h2>Історія внесків та знять учасників родини</h2>
+  <table>
+    <tr><th>ID</th><th>Фонд</th><th>Учасник сім'ї</th><th>Рахунок</th><th>Напрямок</th><th>Сума</th><th>Дата</th></tr>
+    {% for c in contributions %}
+    <tr><td>#{{ c.id }}</td><td><b>{{ c.fund_name }}</b></td><td>{{ c.user_name }}</td><td>{{ c.account_name }}</td><td>{{ c.direction }}</td><td><b>{{ c.amount }} UAH</b></td><td>{{ c.contribution_date[:16] }}</td></tr>
+    {% endfor %}
+  </table>
+</div>

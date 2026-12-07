@@ -1,0 +1,16 @@
+Flask>=3.0,<3.2
+flask-smorest>=0.44,<0.46
+marshmallow>=3.21,<4.0
+Flask-JWT-Extended>=4.6,<5.0
+SQLAlchemy>=2.0.30,<2.1
+alembic>=1.13,<2.0
+psycopg[binary]>=3.2,<4.0
+gunicorn>=22.0
+Werkzeug>=3.0
+openpyxl>=3.1
+celery>=5.4
+pytesseract>=0.3
+Pillow>=10.0
+pypdf>=4.0
+pytest>=8.0
+pytest-cov>=5.0

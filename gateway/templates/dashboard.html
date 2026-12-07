@@ -1,0 +1,115 @@
+
+<div class="kpi-grid">
+  <div class="kpi"><div class="label">Загальний баланс сім'ї (екв. UAH)</div><div class="value">{{ total_uah }} UAH</div></div>
+  <div class="kpi"><div class="label">Активні рахунки</div><div class="value">{{ active_count }} із {{ accounts|length }}</div></div>
+  <div class="kpi"><div class="label">Накопичено у спільних фондах</div><div class="value">{{ funds_total }} UAH</div></div>
+  <div class="kpi"><div class="label">Користувач (RBAC)</div><div class="value" style="font-size:15px;">{{ current_user.full_name }} ({{ current_user.role }})</div></div>
+</div>
+
+<div class="card">
+  <h2>Керування рахунками (життєвий цикл State)</h2>
+  <form method="post" action="/accounts/create" class="form-row">
+    <div class="field"><label>Назва рахунку</label><input name="name" placeholder="Картка Monobank (EUR)" required></div>
+    <div class="field"><label>Тип</label>
+      <select name="account_type">
+        <option value="card">Картковий (card)</option>
+        <option value="cash">Готівка (cash)</option>
+        <option value="deposit">Вклад (deposit)</option>
+        <option value="credit">Кредит (credit)</option>
+      </select>
+    </div>
+    <div class="field"><label>Валюта</label>
+      <select name="currency">
+        <option value="UAH">UAH</option>
+        <option value="USD">USD</option>
+        <option value="EUR">EUR</option>
+      </select>
+    </div>
+    <div class="field"><label>Баланс</label><input name="balance" value="0.00" style="width:95px;" required></div>
+    <div class="field"><label>Ставка %</label><input name="interest_rate" value="0.00" style="width:72px;"></div>
+    <div class="field"><label>Термін (міс.)</label><input name="term_months" value="0" style="width:72px;"></div>
+    <button class="btn" type="submit">Створити рахунок</button>
+  </form>
+  <table>
+    <tr><th>ID</th><th>Назва рахунку</th><th>Тип</th><th>Баланс</th><th>Валюта</th><th>Ставка</th><th>Стан</th><th>Перейменування та стани (State)</th></tr>
+    {% for a in accounts %}
+    <tr>
+      <td>{{ a.id }}</td>
+      <td>
+        <form class="inline-form" method="post" action="/accounts/{{ a.id }}/rename" style="display:flex; gap:4px; align-items:center;">
+          <input name="new_name" value="{{ a.name }}" style="width:155px; padding:3px 6px; font-size:12px; border:1px solid #cbd5e1; border-radius:4px;">
+          <button class="btn-sec" type="submit" style="padding:3px 7px; font-size:11px;">Змінити</button>
+        </form>
+      </td>
+      <td>{{ a.account_type }}</td>
+      <td><b>{{ a.balance }}</b></td><td>{{ a.currency }}</td>
+      <td>{% if a.interest_rate > 0 %}{{ a.interest_rate }}%{% else %}—{% endif %}</td>
+      <td>{% if a.state == 'active' %}<span class="badge-ok">Активний</span>{% elif a.state == 'frozen' %}<span class="badge-warn">Заморожений</span>{% else %}<span class="badge-err">Закритий</span>{% endif %}</td>
+      <td>
+        {% if a.state == 'active' %}
+          <form class="inline-form" method="post" action="/accounts/{{ a.id }}/state"><input type="hidden" name="action" value="freeze"><button class="btn-sec" type="submit">Заморозити</button></form>
+          <form class="inline-form" method="post" action="/accounts/{{ a.id }}/state"><input type="hidden" name="action" value="close"><button class="btn-danger" type="submit">Закрити</button></form>
+        {% elif a.state == 'frozen' %}
+          <form class="inline-form" method="post" action="/accounts/{{ a.id }}/state"><input type="hidden" name="action" value="unfreeze"><button class="btn-sec" type="submit">Розморозити</button></form>
+          <form class="inline-form" method="post" action="/accounts/{{ a.id }}/state"><input type="hidden" name="action" value="close"><button class="btn-danger" type="submit">Закрити</button></form>
+        {% else %}
+          <span style="font-size:12px; color:#64748b;">Термінальний стан</span>
+        {% endif %}
+      </td>
+    </tr>
+    {% endfor %}
+  </table>
+</div>
+
+<div class="row-2">
+  <div class="card">
+    <h2>Структура залишків за рахунками (Chart.js, екв. UAH)</h2>
+    <div style="max-height:240px; display:flex; justify-content:center;">
+      <canvas id="accountsChart"></canvas>
+    </div>
+  </div>
+  <div class="card">
+    <h2>Курси валют (UAH)</h2>
+    <form method="post" action="/rates/update" class="form-row">
+      <div class="field"><label>Валюта</label>
+        <select name="currency"><option value="USD">USD</option><option value="EUR">EUR</option></select>
+      </div>
+      <div class="field"><label>Курс до UAH</label><input name="rate" value="{{ rates['USD'] }}" style="width:110px;" required></div>
+      <button class="btn" type="submit">Оновити курс</button>
+    </form>
+    <table>
+      <tr><th>Валюта</th><th>Курс до UAH</th></tr>
+      {% for code, val in rates.items() %}
+      <tr><td><b>{{ code }}</b></td><td>{{ val }}</td></tr>
+      {% endfor %}
+    </table>
+  </div>
+</div>
+
+<div class="card">
+  <h2>Останні фінансові операції</h2>
+  <table>
+    <tr><th>Дата</th><th>Рахунок</th><th>Стаття</th><th>Тип</th><th>Сума</th><th>Комісія</th><th>Опис</th></tr>
+    {% for t in recent_tx %}
+    <tr>
+      <td>{{ t.tx_date[:16] }}</td><td>{{ t.account_name }}</td><td>{{ t.category_name }}</td>
+      <td>{{ t.tx_type }}</td><td><b>{{ t.amount }} {{ t.currency }}</b></td><td>{{ t.commission }}</td><td>{{ t.description }}</td>
+    </tr>
+    {% endfor %}
+  </table>
+</div>
+
+<script>
+  const accLabels = {{ chart_acc_labels | tojson }};
+  const accValues = {{ chart_acc_values | tojson }};
+  if (document.getElementById('accountsChart') && accLabels.length > 0) {
+    new Chart(document.getElementById('accountsChart'), {
+      type: 'doughnut',
+      data: {
+        labels: accLabels,
+        datasets: [{ data: accValues, backgroundColor: ['#1e3a5f', '#2563eb', '#0891b2', '#059669', '#d97706', '#64748b'] }]
+      },
+      options: { responsive: true, maintainAspectRatio: false, plugins: { legend: { position: 'right' } } }
+    });
+  }
+</script>

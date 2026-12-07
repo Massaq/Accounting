@@ -1,0 +1,151 @@
+openapi: 3.0.3
+info:
+  title: Personal Accounting REST API
+  version: 1.0.0
+  description: Специфікація інтерфейсу взаємодії сервісів системи «Особиста бухгалтерія»
+servers:
+  - url: /api/v1
+    description: Поточний сервер через Nginx Gateway
+paths:
+  /health:
+    get:
+      summary: Перевірка стану сервісу та підключеної СУБД
+      responses:
+        '200':
+          description: Сервіс активний
+  /auth/login:
+    post:
+      summary: Автентифікація користувача та видача токена JWT
+      requestBody:
+        required: true
+        content:
+          application/json:
+            schema:
+              type: object
+              required: [username, password]
+              properties:
+                username: { type: string, example: "m.hnitii" }
+                password: { type: string, example: "StrongPass123" }
+      responses:
+        '200': { description: Успішна авторизація та повернення JWT-токена }
+        '401': { description: Невірний логін або пароль }
+  /accounts:
+    get:
+      summary: Отримання списку рахунків користувача
+      security: [{ bearerAuth: [] }]
+      responses:
+        '200': { description: Масив об'єктів рахунків }
+    post:
+      summary: Створення нового рахунку
+      security: [{ bearerAuth: [] }]
+      requestBody:
+        required: true
+        content:
+          application/json:
+            schema:
+              type: object
+              required: [name, account_type, currency]
+              properties:
+                name: { type: string, example: "Картка Monobank" }
+                account_type: { type: string, enum: [cash, card, deposit, credit] }
+                currency: { type: string, enum: [UAH, USD, EUR] }
+                balance: { type: string, example: "15000.00" }
+      responses:
+        '201': { description: Рахунок створено }
+  /accounts/{id}/state:
+    patch:
+      summary: Зміна стану рахунку (freeze, unfreeze, close)
+      security: [{ bearerAuth: [] }]
+      parameters:
+        - name: id
+          in: path
+          required: true
+          schema: { type: integer }
+      requestBody:
+        required: true
+        content:
+          application/json:
+            schema:
+              type: object
+              required: [action]
+              properties:
+                action: { type: string, enum: [freeze, unfreeze, close] }
+      responses:
+        '200': { description: Стан рахунку оновлено }
+        '400': { description: Порушення правил переходу стану }
+  /transactions:
+    get:
+      summary: Пошук та фільтрація транзакцій
+      security: [{ bearerAuth: [] }]
+      responses:
+        '200': { description: Перелік транзакцій }
+    post:
+      summary: Реєстрація доходу або витрати
+      security: [{ bearerAuth: [] }]
+      requestBody:
+        required: true
+        content:
+          application/json:
+            schema:
+              type: object
+              required: [account_id, tx_type, amount]
+              properties:
+                account_id: { type: integer, example: 1 }
+                category_id: { type: integer, example: 3 }
+                tx_type: { type: string, enum: [income, expense] }
+                amount: { type: string, example: "450.00" }
+                description: { type: string, example: "Покупка продуктів" }
+      responses:
+        '201': { description: Транзакцію збережено атомарно }
+  /funds/{id}/contribute:
+    post:
+      summary: Внесення або зняття коштів зі спільного фонду сім'ї
+      security: [{ bearerAuth: [] }]
+      parameters:
+        - name: id
+          in: path
+          required: true
+          schema: { type: integer }
+      requestBody:
+        required: true
+        content:
+          application/json:
+            schema:
+              type: object
+              required: [account_id, amount]
+              properties:
+                account_id: { type: integer, example: 1 }
+                amount: { type: string, example: "2000.00" }
+                direction: { type: string, enum: [deposit, withdraw], default: deposit }
+      responses:
+        '200': { description: Внесок зареєстровано, прогрес оновлено }
+  /interest/reconcile:
+    post:
+      summary: Звірка нарахованих банком відсотків із розрахунковими
+      security: [{ bearerAuth: [] }]
+      requestBody:
+        required: true
+        content:
+          application/json:
+            schema:
+              type: object
+              required: [account_id, period_month, bank_amount]
+              properties:
+                account_id: { type: integer, example: 4 }
+                period_month: { type: string, example: "2026-12" }
+                days: { type: integer, example: 30 }
+                bank_amount: { type: string, example: "1185.00" }
+      responses:
+        '200': { description: Результат звірки та прапор розбіжності }
+  /analytics/summary:
+    get:
+      summary: Агрегована фінансова статистика за статтями та періодом
+      security: [{ bearerAuth: [] }]
+      responses:
+        '200': { description: Дані для таблиць та діаграм Chart.js }
+components:
+  securitySchemes:
+    bearerAuth:
+      type: http
+      scheme: bearer
+      bearerFormat: JWT

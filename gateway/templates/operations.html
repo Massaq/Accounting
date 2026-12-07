@@ -1,0 +1,184 @@
+
+<div class="row-2">
+  <div class="card">
+    <h2>Швидке додавання доходу / витрати</h2>
+    <form method="post" action="/operations/add" class="form-row">
+      <div class="field"><label>Рахунок</label>
+        <select name="account_id">
+          {% for a in accounts %}<option value="{{ a.id }}">{{ a.name }} ({{ a.balance }} {{ a.currency }})</option>{% endfor %}
+        </select>
+      </div>
+      <div class="field"><label>Стаття (ієрархія CTE)</label>
+        <select name="category_id">
+          {% for c in categories %}<option value="{{ c.id }}">{{ c.full_path }} [{{ c.category_type }}]</option>{% endfor %}
+        </select>
+      </div>
+      <div class="field"><label>Тип</label>
+        <select name="tx_type"><option value="expense">Витрата</option><option value="income">Дохід</option></select>
+      </div>
+      <div class="field"><label>Сума</label><input name="amount" placeholder="500.00" style="width:95px;" required></div>
+      <div class="field"><label>Опис</label><input name="description" placeholder="Коментар" style="width:160px;"></div>
+      <button class="btn" type="submit">Зберегти</button>
+    </form>
+  </div>
+
+  <div class="card">
+    <h2>Переказ між рахунками з комісією (Decorator)</h2>
+    <form method="post" action="/operations/transfer" class="form-row">
+      <div class="field"><label>З рахунку</label>
+        <select name="from_account_id">
+          {% for a in accounts %}<option value="{{ a.id }}">{{ a.name }} ({{ a.currency }})</option>{% endfor %}
+        </select>
+      </div>
+      <div class="field"><label>На рахунок</label>
+        <select name="to_account_id">
+          {% for a in accounts %}<option value="{{ a.id }}">{{ a.name }} ({{ a.currency }})</option>{% endfor %}
+        </select>
+      </div>
+      <div class="field"><label>Сума</label><input name="amount" value="100.00" style="width:85px;" required></div>
+      <div class="field"><label>Комісія %</label><input name="commission_pct" value="1.00" style="width:70px;"></div>
+      <div class="field"><label>Фікс. комісія</label><input name="fixed_fee" value="0.00" style="width:70px;"></div>
+      <button class="btn" type="submit">Виконати переказ</button>
+    </form>
+  </div>
+</div>
+
+<div class="card">
+  <h2>Керування ієрархічним довідником статей (FR-05, рекурсивний CTE)</h2>
+  <form method="post" action="/operations/categories/create" class="form-row">
+    <div class="field"><label>Назва нової статті / підкатегорії</label><input name="name" placeholder="Кав'ярні" required></div>
+    <div class="field"><label>Тип</label>
+      <select name="category_type"><option value="expense">Витрата</option><option value="income">Дохід</option></select>
+    </div>
+    <div class="field"><label>Батьківська категорія (необов'язково)</label>
+      <select name="parent_id">
+        <option value="">Коренева категорія</option>
+        {% for c in categories %}<option value="{{ c.id }}">{{ c.full_path }}</option>{% endfor %}
+      </select>
+    </div>
+    <button class="btn" type="submit">Додати статтю</button>
+  </form>
+</div>
+
+<div class="card">
+  <h2>Завантаження та OCR-розпізнавання скан-копії чека (JPG, PNG, PDF — Tesseract / pypdf)</h2>
+  <form method="post" action="/operations/ocr" enctype="multipart/form-data" class="form-row">
+    <div class="field"><label>Файл чека (JPG, PNG, PDF або TXT)</label><input type="file" name="receipt_file" accept=".jpg,.jpeg,.png,.pdf,.txt"></div>
+    <div class="field" style="flex:1; min-width:260px;"><label>Або вставте текст чека для миттєвого розбору</label>
+      <textarea name="raw_text" rows="2" placeholder="ТОВ Сільпо-Фуд&#10;Молоко 48.50&#10;СУМА: 48.50"></textarea>
+    </div>
+    <button class="btn" type="submit">Розпізнати чек</button>
+  </form>
+
+  {% if latest_scan %}
+  <div style="display:flex; gap:16px; flex-wrap:wrap; margin-top:10px;">
+    <div class="ocr-box" style="flex:1; min-width:280px;">
+      <b>Останній чек #{{ latest_scan.id }}:</b> {{ latest_scan.file_path }}<br>
+      <b>Продавець:</b> {{ latest_scan.merchant }}<br>
+      <b>Дата чека:</b> {{ latest_scan.parsed_data.get('date', '—') }}<br>
+      <b>Розпізнана сума:</b> <b>{{ latest_scan.total_sum }} UAH</b><br>
+      <b>Запропонована стаття:</b> <span class="badge-ok">{{ latest_scan.parsed_data.get('suggested_category', 'Інші витрати') }}</span>
+    </div>
+    <div style="flex:1.2; min-width:300px;">
+      <table>
+        <tr><th>Позиція з чека</th><th>Сума, грн</th></tr>
+        {% for it in latest_scan.parsed_data.get('items', []) %}
+        <tr><td>{{ it.name }}</td><td>{{ it.price }}</td></tr>
+        {% endfor %}
+      </table>
+      <form method="post" action="/operations/ocr/{{ latest_scan.id }}/confirm" class="form-row" style="margin-top:10px;">
+        <div class="field"><label>Рахунок списання</label>
+          <select name="account_id">{% for a in accounts %}<option value="{{ a.id }}">{{ a.name }}</option>{% endfor %}</select>
+        </div>
+        <div class="field"><label>Стаття</label>
+          <select name="category_id">{% for c in categories %}<option value="{{ c.id }}">{{ c.full_path }}</option>{% endfor %}</select>
+        </div>
+        <button class="btn" type="submit">Підтвердити та створити витрату</button>
+      </form>
+    </div>
+  </div>
+  {% endif %}
+</div>
+
+<div class="card">
+  <h2>Періодичні операції (шаблон Prototype + Celery Beat)</h2>
+  <form method="post" action="/operations/recurring/create" class="form-row">
+    <div class="field"><label>Рахунок</label>
+      <select name="account_id">{% for a in accounts %}<option value="{{ a.id }}">{{ a.name }}</option>{% endfor %}</select>
+    </div>
+    <div class="field"><label>Стаття</label>
+      <select name="category_id">{% for c in categories %}<option value="{{ c.id }}">{{ c.full_path }}</option>{% endfor %}</select>
+    </div>
+    <div class="field"><label>Тип</label>
+      <select name="tx_type"><option value="expense">Витрата</option><option value="income">Дохід</option></select>
+    </div>
+    <div class="field"><label>Сума</label><input name="amount" value="450.00" style="width:90px;" required></div>
+    <div class="field"><label>Періодичність</label>
+      <select name="periodicity"><option value="monthly">Щомісяця</option><option value="weekly">Щотижня</option><option value="daily">Щодня</option><option value="yearly">Щороку</option></select>
+    </div>
+    <div class="field"><label>Наступна дата</label><input type="date" name="next_date" value="{{ today_str }}" required></div>
+    <div class="field"><label>Опис</label><input name="description" placeholder="Інтернет" required></div>
+    <button class="btn" type="submit">Додати шаблон</button>
+  </form>
+  <form method="post" action="/operations/recurring/run" style="margin-bottom:8px;">
+    <button class="btn-sec" type="submit">Запустити планувальник зараз (створити операції за розкладом)</button>
+  </form>
+  <table>
+    <tr><th>ID</th><th>Опис</th><th>Рахунок</th><th>Стаття</th><th>Сума</th><th>Період</th><th>Наступна дата</th><th>Дії</th></tr>
+    {% for rt in templates %}
+    <tr>
+      <td>#{{ rt.id }}</td><td><b>{{ rt.description }}</b></td><td>{{ rt.account_name }}</td><td>{{ rt.category_name }}</td>
+      <td>{{ rt.amount }} {{ rt.currency }}</td><td>{{ rt.periodicity }}</td><td>{{ rt.next_date }}</td>
+      <td>
+        <form class="inline-form" method="post" action="/operations/recurring/{{ rt.id }}/clone">
+          <button class="btn-sec" type="submit">Клонувати (Prototype)</button>
+        </form>
+      </td>
+    </tr>
+    {% endfor %}
+  </table>
+</div>
+
+<div class="card">
+  <h2>Журнал операцій із пошуком та фільтрацією (FR-06)</h2>
+  <form method="get" action="/operations" class="form-row">
+    <div class="field"><label>Рахунок</label>
+      <select name="account_id">
+        <option value="">Усі рахунки</option>
+        {% for a in accounts %}<option value="{{ a.id }}" {% if filter_acc == a.id %}selected{% endif %}>{{ a.name }}</option>{% endfor %}
+      </select>
+    </div>
+    <div class="field"><label>Стаття</label>
+      <select name="category_id">
+        <option value="">Усі статті</option>
+        {% for c in categories %}<option value="{{ c.id }}" {% if filter_cat == c.id %}selected{% endif %}>{{ c.full_path }}</option>{% endfor %}
+      </select>
+    </div>
+    <div class="field"><label>Дата від</label><input type="date" name="date_from" value="{{ filter_from }}"></div>
+    <div class="field"><label>Дата до</label><input type="date" name="date_to" value="{{ filter_to }}"></div>
+    <div class="field"><label>Пошук по опису</label><input name="q" value="{{ filter_q }}" placeholder="Сільпо..." style="width:130px;"></div>
+    <div class="field"><label>Мін. сума</label><input name="min_amount" value="{{ filter_min }}" style="width:85px;"></div>
+    <button class="btn" type="submit">Фільтрувати</button>
+    <a class="btn-sec" href="/operations">Скинути</a>
+  </form>
+  <table>
+    <tr><th>ID</th><th>Дата</th><th>Рахунок</th><th>Стаття</th><th>Тип</th><th>Сума</th><th>Опис (редагування)</th><th>Видалення</th></tr>
+    {% for t in transactions %}
+    <tr>
+      <td>#{{ t.id }}</td><td>{{ t.tx_date[:16] }}</td><td>{{ t.account_name }}</td><td>{{ t.category_name }}</td>
+      <td>{{ t.tx_type }}</td><td><b>{{ t.amount }} {{ t.currency }}</b></td>
+      <td>
+        <form class="inline-form" method="post" action="/operations/{{ t.id }}/edit" style="display:flex; gap:4px; align-items:center;">
+          <input name="description" value="{{ t.description }}" style="width:170px; padding:3px 6px; font-size:12px; border:1px solid #cbd5e1; border-radius:4px;">
+          <button class="btn-sec" type="submit" style="padding:3px 7px; font-size:11px;">Зберегти</button>
+        </form>
+      </td>
+      <td>
+        {% if t.tx_type != 'transfer' %}
+        <form class="inline-form" method="post" action="/operations/{{ t.id }}/delete"><button class="btn-danger" type="submit">Видалити</button></form>
+        {% else %}—{% endif %}
+      </td>
+    </tr>
+    {% endfor %}
+  </table>
+</div>

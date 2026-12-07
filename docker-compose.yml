@@ -1,0 +1,91 @@
+services:
+  postgres:
+    image: postgres:16-alpine
+    ports:
+      - "5433:5432"
+    environment:
+      POSTGRES_DB: accounting
+      POSTGRES_USER: app
+      POSTGRES_PASSWORD: secret
+    volumes:
+      - pg_data:/var/lib/postgresql/data
+    healthcheck:
+      test: ["CMD-SHELL", "pg_isready -U app -d accounting"]
+      interval: 5s
+      timeout: 5s
+      retries: 10
+
+  migrate:
+    build: .
+    command: alembic upgrade head
+    environment:
+      DATABASE_URL: postgresql+psycopg://app:secret@postgres:5432/accounting
+    depends_on:
+      postgres:
+        condition: service_healthy
+
+  rabbitmq:
+    image: rabbitmq:3.13-management-alpine
+    ports:
+      - "15672:15672"
+    healthcheck:
+      test: ["CMD", "rabbitmq-diagnostics", "-q", "ping"]
+      interval: 5s
+      timeout: 5s
+      retries: 12
+
+  gateway:
+    build: .
+    command: gunicorn -w 2 -b 0.0.0.0:8000 "gateway.app:create_app()"
+    environment:
+      DATABASE_URL: postgresql+psycopg://app:secret@postgres:5432/accounting
+      RABBITMQ_URL: amqp://guest:guest@rabbitmq:5672//
+      JWT_SECRET_KEY: ${JWT_SECRET_KEY:-kpi-course-project-secret-2026}
+      RECEIPTS_DIR: /storage/receipts
+    volumes:
+      - receipt_files:/storage/receipts
+    depends_on:
+      migrate:
+        condition: service_completed_successfully
+      rabbitmq:
+        condition: service_healthy
+
+  receipts_worker:
+    build: .
+    command: celery -A shared.celery_app worker --loglevel=info --concurrency=2
+    environment:
+      DATABASE_URL: postgresql+psycopg://app:secret@postgres:5432/accounting
+      RABBITMQ_URL: amqp://guest:guest@rabbitmq:5672//
+      JWT_SECRET_KEY: ${JWT_SECRET_KEY:-kpi-course-project-secret-2026}
+      RECEIPTS_DIR: /storage/receipts
+    volumes:
+      - receipt_files:/storage/receipts
+    depends_on:
+      migrate:
+        condition: service_completed_successfully
+      rabbitmq:
+        condition: service_healthy
+
+  scheduler_beat:
+    build: .
+    command: celery -A shared.celery_app beat --loglevel=info
+    environment:
+      DATABASE_URL: postgresql+psycopg://app:secret@postgres:5432/accounting
+      RABBITMQ_URL: amqp://guest:guest@rabbitmq:5672//
+    depends_on:
+      migrate:
+        condition: service_completed_successfully
+      rabbitmq:
+        condition: service_healthy
+
+  nginx:
+    build: ./nginx
+    ports:
+      - "8080:80"
+      - "8443:443"
+    depends_on:
+      - gateway
+
+volumes:
+  pg_data:
+  receipt_files:
